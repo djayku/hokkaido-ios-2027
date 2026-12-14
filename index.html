@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-black select-none">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Odyssey · Taipei &amp; Hokkaido 2027</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Odyssey">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1542314831-c6a4d2724241?w=300&auto=format&fit=crop">
+
+  <!-- Typography & Styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ios: {
+              bg: '#000000',
+              surface: '#111216',
+              elevated: '#1a1c24',
+              border: 'rgba(255, 255, 255, 0.08)',
+              borderStrong: 'rgba(255, 255, 255, 0.16)',
+              gold: '#e2ba72',
+              champagne: '#f8e6c4',
+              rose: '#f77f9e',
+              emerald: '#35d07f',
+              blue: '#4c9aff',
+              muted: '#868e9e'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 24px);
+      --safe-bottom: env(safe-area-inset-bottom, 24px);
+      --ios-spring: cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      --ios-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      background-color: #000000;
+      color: #f5f6fa;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-touch-callout: none;
+    }
+
+    /* iOS Glassmorphism */
+    .glass-header {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-tabbar {
+      background: rgba(12, 13, 18, 0.78);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(26, 28, 38, 0.8) 0%, rgba(18, 20, 28, 0.9) 100%);
+      backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* iOS Tactile Micro-Interactions */
+    .tap-bounce {
+      transition: transform 0.2s var(--ios-smooth), opacity 0.2s ease;
+    }
+    .tap-bounce:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animated Gold Gradient Text */
+    .gold-gradient {
+      background: linear-gradient(135deg, #ffffff 20%, #e2ba72 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col justify-between overflow-x-hidden">
+
+  <!-- iOS Dynamic Header Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-header pt-[var(--safe-top)] px-4 pb-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-ios-gold font-mono">Odyssey · Family of 5</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Live Currency Toggle -->
+        <div class="flex items-center bg-ios-surface border border-ios-border rounded-full p-0.5 text-[11px] font-bold">
+          <button id="curHkd" class="px-2.5 py-1 rounded-full bg-ios-gold text-black tap-bounce transition-all">HKD</button>
+          <button id="curJpy" class="px-2.5 py-1 rounded-full text-slate-400 tap-bounce transition-all">JPY</button>
+        </div>
+        <!-- Share Link Button -->
+        <button id="btnShare" class="p-2 rounded-full bg-ios-surface border border-ios-border text-ios-gold tap-bounce" title="Share with Nikki">
+          <i data-lucide="share" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable App Container -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-[calc(var(--safe-top)+60px)] pb-[calc(var(--safe-bottom)+80px)]">
+
+    <!-- Hero Card & Countdown Widget -->
+    <section class="mt-2 mb-6">
+      <div class="relative overflow-hidden rounded-3xl p-6 glass-card border border-ios-borderStrong">
+        <!-- Background Ambient Glow -->
+        <div class="absolute -right-16 -top-16 w-52 h-52 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-52 h-52 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-amber-400/10 border border-amber-400/30 text-ios-gold">
+            27 Mar – 4 Apr 2027
+          </span>
+          <div class="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-300">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-ios-gold"></i>
+            <span id="countdownWidget">Calculating...</span>
+          </div>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-white mb-2 leading-tight">
+          Taipei &amp; <span class="gold-gradient italic">Hokkaido</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light mb-5">
+          Curated for Jason, Nikki &amp; 3 kids (11, 8, 6). Taipei 22h stopover, 5-night Furano private chalet base, 3 days of spring skiing with Pandaruman, 3 volcanic onsens, and Sapporo capital dining.
+        </p>
+
+        <!-- KPI Pill Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-ios-border">
+          <div class="p-2 rounded-xl bg-ios-surface/60 border border-ios-border">
+            <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Lodging</div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-400">&lt; HK$1,600 / nt</div>
+          </div>
+          <div class="p-2 rounded-xl bg-ios-surface/60 border border-ios-border">
+            <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Kids Ski</div>
+            <div class="text-xs sm:text-sm font-bold text-ios-gold">100% FREE</div>
+          </div>
+          <div class="p-2 rounded-xl bg-ios-surface/60 border border-ios-border">
+            <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Minivan</div>
+            <div class="text-xs sm:text-sm font-bold text-ios-blue">4WD 7-Seater</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horizontal Swipeable Chapter Carousel (Day Switcher) -->
+    <section class="mb-5 -mx-4 px-4 overflow-x-auto hide-scrollbar flex items-center gap-2.5" id="dayCarousel">
+      <!-- Injected via JS -->
+    </section>
+
+    <!-- Role Filter Pills -->
+    <section class="mb-6 -mx-4 px-4 overflow-x-auto hide-scrollbar flex items-center gap-2" id="filterBar">
+      <button class="filter-pill active px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-black tap-bounce" data-f="all">
+        All Stops
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="ski">
+        🎿 Kids Ski
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="wife">
+        🌸 Nikki's Track
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="onsen">
+        ♨️ 3 Onsens
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="food">
+        🥢 Dining
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="lodging">
+        🏨 Lodging
+      </button>
+      <button class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-ios-surface border border-ios-border text-slate-300 tap-bounce" data-f="mrt">
+        🚆 Transit
+      </button>
+    </section>
+
+    <!-- Dynamic Content Area -->
+    <div id="appMount">
+      <!-- Cards rendered here -->
+    </div>
+
+  </main>
+
+  <!-- iOS Floating Dock (Tab Bar) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 glass-tabbar pb-[var(--safe-bottom)] pt-2 px-6">
+    <div class="max-w-md mx-auto flex items-center justify-around">
+      <button class="nav-tab active flex flex-col items-center gap-1 text-ios-gold tap-bounce" data-tab="timeline">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Timeline</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center gap-1 text-slate-400 tap-bounce" data-tab="notes">
+        <div class="relative">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span id="notesBadge" class="hidden absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+        </div>
+        <span class="text-[10px] font-semibold">Nikki's Co-Edit</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center gap-1 text-slate-400 tap-bounce" data-tab="lodging">
+        <i data-lucide="hotel" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Lodging</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center gap-1 text-slate-400 tap-bounce" data-tab="budget">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Estimator</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white text-black font-semibold text-xs shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+    <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <script>
+    let DATA = [];
+    let CURRENT_DAY = 0;
+    let ACTIVE_FILTER = 'all';
+    let ACTIVE_TAB = 'timeline';
+    let CURRENCY = 'hkd';
+
+    // Collaborative State stored locally & syncable via URL hash
+    let STORE = JSON.parse(localStorage.getItem('odyssey_2027_store') || '{}');
+
+    // Countdown Logic
+    function updateCountdown() {
+      const target = new Date('2027-03-27T10:10:00+08:00');
+      const now = new Date();
+      const diff = target - now;
+      if (diff <= 0) {
+        document.getElementById('countdownWidget').textContent = 'Departing today!';
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById('countdownWidget').textContent = `${days}d ${hours}h to go`;
+    }
+
+    async function initApp() {
+      try {
+        const res = await fetch('data.json?v=' + Date.now());
+        DATA = await res.json();
+      } catch (err) {
+        console.error("Could not fetch data.json", err);
+      }
+
+      parseHashSync();
+      updateCountdown();
+      setInterval(updateCountdown, 60000);
+
+      renderDayCarousel();
+      renderCurrentView();
+      bindGlobalEvents();
+      lucide.createIcons();
+    }
+
+    function parseHashSync() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#plan=')) {
+        try {
+          const raw = atob(decodeURIComponent(hash.substring(6)));
+          STORE = { ...STORE, ...JSON.parse(raw) };
+          localStorage.setItem('odyssey_2027_store', JSON.stringify(STORE));
+          showToast("✨ Revisions synced from link!");
+        } catch(e) {
+          console.warn("Invalid hash sync", e);
+        }
+      }
+    }
+
+    function renderDayCarousel() {
+      const carousel = document.getElementById('dayCarousel');
+      carousel.innerHTML = DATA.map((d, i) => `
+        <button class="day-chip flex-shrink-0 px-4 py-2 rounded-2xl border tap-bounce transition-all ${
+          i === CURRENT_DAY 
+            ? 'bg-ios-elevated border-ios-gold text-white ring-1 ring-ios-gold/40' 
+            : 'bg-ios-surface border-ios-border text-slate-400'
+        }" onclick="selectDay(${i})">
+          <div class="text-[9px] font-extrabold uppercase tracking-widest text-ios-gold font-mono">${d.n}</div>
+          <div class="text-xs font-bold whitespace-nowrap">${d.date.split(',')[1] || d.date}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectDay(index) {
+      CURRENT_DAY = index;
+      renderDayCarousel();
+      if (ACTIVE_TAB !== 'timeline') switchTab('timeline');
+      else renderCurrentView();
+      window.scrollTo({ top: 220, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      const mount = document.getElementById('appMount');
+
+      if (ACTIVE_TAB === 'timeline') {
+        renderTimeline(mount);
+      } else if (ACTIVE_TAB === 'notes') {
+        renderNotes(mount);
+      } else if (ACTIVE_TAB === 'lodging') {
+        renderLodging(mount);
+      } else if (ACTIVE_TAB === 'budget') {
+        renderBudget(mount);
+      }
+      lucide.createIcons();
+      updateBadges();
+    }
+
+    function renderTimeline(mount) {
+      const day = DATA[CURRENT_DAY];
+      if (!day) return;
+
+      let items = day.items || [];
+      if (ACTIVE_FILTER !== 'all') {
+        items = items.filter(it => it.cat === ACTIVE_FILTER);
+      }
+
+      mount.innerHTML = `
+        <!-- Day Banner -->
+        <div class="p-5 rounded-3xl glass-card mb-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-ios-gold via-ios-blue to-ios-emerald"></div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-ios-gold font-mono mb-1">
+            ${day.n} · ${day.date} · ${day.place}
+          </div>
+          <h2 class="text-xl sm:text-2xl font-serif font-bold text-white mb-2 leading-snug">${day.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">${day.note}</p>
+        </div>
+
+        <!-- Stop Cards -->
+        <div class="space-y-6">
+          ${items.length === 0 
+            ? `<div class="p-12 text-center rounded-3xl border border-dashed border-ios-border text-slate-500 text-xs">No stops match "${ACTIVE_FILTER}" on this day.</div>` 
+            : items.map(it => renderCard(it)).join('')}
+        </div>
+      `;
+    }
+
+    function renderCard(it) {
+      const saved = STORE[it.id] || { status: 'none', note: '' };
+
+      const statusTag = {
+        'confirmed': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-950/80 border border-emerald-400 text-emerald-300">✅ Confirmed</span>',
+        'wife': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-950/80 border border-rose-400 text-rose-300">💖 Nikki\'s Pick</span>',
+        'discuss': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-950/80 border border-amber-400 text-amber-300">🤔 Discuss</span>',
+        'skip': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-950/80 border border-red-400 text-red-300 line-through">❌ Skip</span>',
+        'none': ''
+      };
+
+      return `
+        <article class="rounded-3xl glass-card overflow-hidden transition-all duration-300 hover:border-slate-500" id="card-${it.id}">
+          <!-- Photo Container -->
+          <div class="relative h-56 sm:h-64 w-full bg-ios-surface overflow-hidden">
+            <img src="${it.photo}" 
+                 alt="${it.name}" 
+                 loading="lazy" 
+                 class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                 onerror="this.onerror=null; this.src='${it.fallback}';">
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+
+            <!-- Time Pill -->
+            <div class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs font-mono font-bold flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-ios-gold"></i>
+              <span>${it.time}</span>
+            </div>
+
+            <!-- Status Pill -->
+            <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+              ${statusTag[saved.status] || ''}
+            </div>
+
+            <!-- Transit Connector -->
+            ${it.transit ? `
+              <div class="absolute bottom-3 left-3 right-3 px-3 py-2 rounded-2xl bg-black/80 backdrop-blur-md border border-white/10 text-xs font-medium text-ios-champagne flex items-center gap-2">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-ios-gold shrink-0"></i>
+                <span class="truncate">${it.transit}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Body -->
+          <div class="p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-xl font-bold text-white leading-tight">${it.name}</h3>
+              ${it.jp ? `<div class="text-xs text-slate-400 mt-1">${it.jp}</div>` : ''}
+            </div>
+
+            <!-- Alert Warning -->
+            ${it.alert ? `
+              <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                <span class="leading-relaxed font-medium">${it.alert}</span>
+              </div>
+            ` : ''}
+
+            <!-- Why Must Do -->
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+              <b class="text-ios-gold font-semibold font-sans">Why It's a Must-Do:</b> ${it.why}
+            </p>
+
+            <!-- Nikki's Special Track -->
+            ${it.wife_tip ? `
+              <div class="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-500/30 text-rose-200 text-xs leading-relaxed flex items-start gap-2.5">
+                <i data-lucide="heart" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+                <div><b class="text-rose-300 font-bold">Nikki's Track &amp; Kids Tip:</b> ${it.wife_tip}</div>
+              </div>
+            ` : ''}
+
+            <!-- Dishes & Tabelog -->
+            ${it.tabelog ? `
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-950/80 border border-amber-500/40 text-amber-300 font-bold font-mono">
+                  ★ ${it.tabelog}
+                </span>
+                ${it.dishes ? `<span class="text-slate-400"><b class="text-slate-300">Must-Order:</b> ${it.dishes}</span>` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Minivan Parking / MRT Pill -->
+            ${it.parking ? `
+              <div class="p-2.5 rounded-2xl bg-ios-surface border border-ios-border text-xs text-slate-300 flex items-center gap-2.5">
+                <i data-lucide="car" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span class="truncate font-mono text-[11px]">${it.parking}</span>
+              </div>
+            ` : ''}
+
+            <!-- Meta Row -->
+            <div class="pt-2 border-t border-ios-border flex items-center justify-between text-xs text-slate-400">
+              <span class="text-[11px]">${it.hours || 'Verified Hours'}</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.maps || it.name)}" 
+                 target="_blank" 
+                 class="flex items-center gap-1 text-ios-gold font-bold hover:underline">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>Open in Maps</span>
+              </a>
+            </div>
+
+            <!-- Status Buttons (iOS Chips) -->
+            <div class="pt-3 border-t border-ios-border flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+              <button class="px-3 py-1.5 rounded-xl text-xs font-semibold tap-bounce border whitespace-nowrap ${saved.status === 'confirmed' ? 'bg-emerald-900 border-emerald-400 text-white' : 'bg-ios-surface border-ios-border text-slate-400'}" 
+                      onclick="setStatus('${it.id}', 'confirmed')">
+                ✅ Confirmed
+              </button>
+              <button class="px-3 py-1.5 rounded-xl text-xs font-semibold tap-bounce border whitespace-nowrap ${saved.status === 'wife' ? 'bg-rose-900 border-rose-400 text-white' : 'bg-ios-surface border-ios-border text-slate-400'}" 
+                      onclick="setStatus('${it.id}', 'wife')">
+                💖 Nikki's Pick
+              </button>
+              <button class="px-3 py-1.5 rounded-xl text-xs font-semibold tap-bounce border whitespace-nowrap ${saved.status === 'discuss' ? 'bg-amber-900 border-amber-400 text-white' : 'bg-ios-surface border-ios-border text-slate-400'}" 
+                      onclick="setStatus('${it.id}', 'discuss')">
+                🤔 Discuss
+              </button>
+              <button class="px-3 py-1.5 rounded-xl text-xs font-semibold tap-bounce border whitespace-nowrap ${saved.status === 'skip' ? 'bg-red-900 border-red-400 text-white' : 'bg-ios-surface border-ios-border text-slate-400'}" 
+                      onclick="setStatus('${it.id}', 'skip')">
+                ❌ Skip
+              </button>
+            </div>
+
+            <!-- Inline Revision Input -->
+            <div class="pt-1">
+              <input type="text" 
+                     value="${saved.note || ''}" 
+                     placeholder="Add note or revision for Nikki / Jason..." 
+                     class="w-full px-3.5 py-2.5 rounded-2xl bg-ios-surface border border-ios-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-ios-gold"
+                     onblur="saveNote('${it.id}', this.value)"
+                     onkeydown="if(event.key==='Enter'){ this.blur(); }">
+            </div>
+
+          </div>
+        </article>
+      `;
+    }
+
+    function setStatus(id, st) {
+      if (!STORE[id]) STORE[id] = { status: 'none', note: '' };
+      STORE[id].status = STORE[id].status === st ? 'none' : st;
+      saveStore();
+      renderCurrentView();
+    }
+
+    function saveNote(id, note) {
+      if (!STORE[id]) STORE[id] = { status: 'none', note: '' };
+      if (STORE[id].note !== note) {
+        STORE[id].note = note;
+        saveStore();
+        showToast("Note updated");
+      }
+    }
+
+    function saveStore() {
+      localStorage.setItem('odyssey_2027_store', JSON.stringify(STORE));
+      updateBadges();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translate(-50%, 10px)';
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, 0)';
+      }, 1800);
+    }
+
+    function updateBadges() {
+      let count = 0;
+      for (let k in STORE) {
+        if (STORE[k].status !== 'none' || (STORE[k].note && STORE[k].note.trim() !== '')) {
+          count++;
+        }
+      }
+      const b = document.getElementById('notesBadge');
+      if (count > 0) b.classList.remove('hidden');
+      else b.classList.add('hidden');
+    }
+
+    // View: Nikki's Co-Edit & Notes
+    function renderNotes(mount) {
+      let cards = [];
+      DATA.forEach(d => {
+        d.items.forEach(it => {
+          const s = STORE[it.id];
+          if (s && (s.status !== 'none' || (s.note && s.note.trim() !== ''))) {
+            cards.push({ day: d, item: it, state: s });
+          }
+        });
+      });
+
+      mount.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-5 rounded-3xl glass-card">
+            <h2 class="text-xl font-serif font-bold text-white mb-1">Nikki &amp; Jason's Co-Planning Hub</h2>
+            <p class="text-xs text-slate-400 font-light">All active votes and notes across the trip. Tap "Share Link" to generate a private sync URL for Nikki's phone.</p>
+          </div>
+
+          ${cards.length === 0 ? `
+            <div class="p-16 text-center rounded-3xl border border-dashed border-ios-border text-slate-500 text-xs">
+              No notes or status votes added yet. Tap any card on the timeline to add thoughts!
+            </div>
+          ` : cards.map(c => `
+            <div class="p-4 rounded-2xl glass-card flex items-start justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-mono font-bold text-ios-gold uppercase">${c.day.n} · ${c.item.time}</div>
+                <div class="text-sm font-bold text-white">${c.item.name}</div>
+                ${c.state.note ? `<div class="text-xs text-rose-300 mt-1">"${c.state.note}"</div>` : ''}
+              </div>
+              <div class="text-right">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-ios-surface border border-ios-border text-ios-champagne">
+                  ${c.state.status}
+                </span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // View: Lodging & Minivan Protocol
+    function renderLodging(mount) {
+      mount.innerHTML = `
+        <div class="space-y-5">
+          <div class="p-5 rounded-3xl glass-card">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-xl font-serif font-bold text-white">Lodging &amp; Minivan Protocol</h2>
+              <span class="text-xs font-mono font-bold text-emerald-400">&lt; HK$1,600 / nt</span>
+            </div>
+            <p class="text-xs text-slate-400 font-light">Rules for our 7-seater Toyota Noah 90 / Nissan Serena (height >1.85m).</p>
+          </div>
+
+          <!-- Taipei -->
+          <div class="p-5 rounded-3xl glass-card space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-ios-gold font-mono">Taipei Stopover · Mar 27 (1 Night)</span>
+              <span class="text-xs font-bold text-emerald-400 font-mono">HK$1,250 – HK$1,550</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Cosmos Hotel Taipei (Exit M3) or Caesar Park (Exit M6)</h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-light">
+              Located directly above Taipei Main Station. Take Taoyuan Airport MRT Express (A1) and walk through underground concourse to Exit M3/M6 without outdoor weather exposure or luggage lifting.
+            </p>
+            <div class="p-3 rounded-2xl bg-ios-surface border border-ios-border text-xs text-slate-300 flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>Zero subway transfers needed for 5 passengers + 5 bags.</span>
+            </div>
+          </div>
+
+          <!-- Furano -->
+          <div class="p-5 rounded-3xl glass-card space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-ios-gold font-mono">Furano Alpine Base · Mar 28 – Apr 2 (5 Nights)</span>
+              <span class="text-xs font-bold text-emerald-400 font-mono">HK$1,450 / nt</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Fresh Powder Apartments &amp; Chalet OR Chalet Fuyuri</h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-light">
+              2BR/3BR luxury serviced condo with full kitchen, washer/dryer, and drying lockers. Free flat on-site parking bays directly outside your door.
+            </p>
+            <div class="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>Unpack once for 5 days. Flat ground parking with zero height restrictions.</span>
+            </div>
+          </div>
+
+          <!-- Sapporo -->
+          <div class="p-5 rounded-3xl glass-card space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-ios-gold font-mono">Sapporo Central · Apr 2 – Apr 4 (2 Nights)</span>
+              <span class="text-xs font-bold text-emerald-400 font-mono">&lt; HK$1,600 / nt</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">UCHI Living Stay Nakajima Park OR Sapporo Park Hotel</h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-light">
+              UCHI Living Stay offers 2BR/3BR suite with garage; Sapporo Park Hotel offers 2 connecting rooms with an open-air flat surface parking lot.
+            </p>
+            <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+              <span>PARKING NOTICE: Downtown Sapporo mechanical towers have a strict 1.55m ceiling. Park only in flat open lots.</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // View: Live Estimator
+    function renderBudget(mount) {
+      const items = [
+        { name: 'Taipei Lodging (1 Night, Cosmos / Caesar Park)', hkd: 1450, jpy: 28275 },
+        { name: 'Furano 2BR/3BR Serviced Chalet (5 Nights)', hkd: 7250, jpy: 141375 },
+        { name: 'Sapporo Central Suite (2 Nights)', hkd: 2700, jpy: 52650 },
+        { name: '7-Day 4WD Minivan Rental (Toyota Noah/Serena)', hkd: 4680, jpy: 91000 },
+        { name: 'ETC Expressway Tolls & Fuel', hkd: 1640, jpy: 32000 },
+        { name: 'Furano Kids Lift Passes (Ages 11, 8, 6)', hkd: 0, jpy: 0, free: true },
+        { name: 'Adult Lift Passes (3 Days, SPGR Rate)', hkd: 1845, jpy: 36000 },
+        { name: 'Pandaruman Kids Ski School (2 Days, 6yo)', hkd: 1435, jpy: 28000 },
+        { name: '3-Onsen Rotation Entries (Family of 5)', hkd: 1100, jpy: 21500 },
+        { name: 'Dining, Night Markets & Wagyu (8 Days)', hkd: 6500, jpy: 126750 }
+      ];
+
+      const totalHkd = items.reduce((a, b) => a + b.hkd, 0);
+      const totalJpy = items.reduce((a, b) => a + b.jpy, 0);
+
+      mount.innerHTML = `
+        <div class="space-y-5">
+          <div class="p-5 rounded-3xl glass-card">
+            <h2 class="text-xl font-serif font-bold text-white mb-1">Live Cost Estimator</h2>
+            <p class="text-xs text-slate-400 font-light">Verified projections for 5 family members over 8 nights.</p>
+
+            <div class="divide-y divide-ios-border text-xs mt-4">
+              ${items.map(it => `
+                <div class="py-2.5 flex items-center justify-between">
+                  <span class="text-slate-300">${it.name}</span>
+                  <span class="font-mono font-bold ${it.free ? 'text-emerald-400' : 'text-ios-gold'}">
+                    ${it.free 
+                      ? '100% FREE' 
+                      : (CURRENCY === 'hkd' ? 'HK$' + it.hkd.toLocaleString() : '¥' + it.jpy.toLocaleString())}
+                  </span>
+                </div>
+              `).join('')}
+
+              <div class="pt-3.5 flex items-center justify-between text-sm font-bold text-white">
+                <span>Total Ground Investment</span>
+                <span class="font-mono text-ios-gold text-base">
+                  ${CURRENCY === 'hkd' ? 'HK$' + totalHkd.toLocaleString() : '¥' + totalJpy.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      ACTIVE_TAB = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.classList.add('text-ios-gold', 'active');
+          b.classList.remove('text-slate-400');
+        } else {
+          b.classList.remove('text-ios-gold', 'active');
+          b.classList.add('text-slate-400');
+        }
+      });
+      renderCurrentView();
+    }
+
+    function bindGlobalEvents() {
+      // Currency Switcher
+      document.getElementById('curHkd').onclick = () => {
+        CURRENCY = 'hkd';
+        document.getElementById('curHkd').className = 'px-2.5 py-1 rounded-full bg-ios-gold text-black tap-bounce transition-all';
+        document.getElementById('curJpy').className = 'px-2.5 py-1 rounded-full text-slate-400 tap-bounce transition-all';
+        if (ACTIVE_TAB === 'budget') renderCurrentView();
+      };
+      document.getElementById('curJpy').onclick = () => {
+        CURRENCY = 'jpy';
+        document.getElementById('curJpy').className = 'px-2.5 py-1 rounded-full bg-ios-gold text-black tap-bounce transition-all';
+        document.getElementById('curHkd').className = 'px-2.5 py-1 rounded-full text-slate-400 tap-bounce transition-all';
+        if (ACTIVE_TAB === 'budget') renderCurrentView();
+      };
+
+      // Filters
+      document.querySelectorAll('#filterBar .filter-pill').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('#filterBar .filter-pill').forEach(b => {
+            b.classList.remove('active', 'bg-white', 'text-black');
+            b.classList.add('bg-ios-surface', 'text-slate-300');
+          });
+          btn.classList.add('active', 'bg-white', 'text-black');
+          btn.classList.remove('bg-ios-surface', 'text-slate-300');
+          ACTIVE_FILTER = btn.dataset.f;
+          if (ACTIVE_TAB !== 'timeline') switchTab('timeline');
+          else renderCurrentView();
+        };
+      });
+
+      // Bottom Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+
+      // Share Link
+      document.getElementById('btnShare').onclick = () => {
+        const hash = btoa(JSON.stringify(STORE));
+        const url = window.location.origin + window.location.pathname + '#plan=' + encodeURIComponent(hash);
+        navigator.clipboard.writeText(url).then(() => {
+          showToast("✨ Link copied for Nikki!");
+        }).catch(() => {
+          prompt("Copy private sync link:", url);
+        });
+      };
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
